@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#24152f" />
+  <title>Una invitación para ti</title>
+  <style>
+    :root {
+      --ink: #211925;
+      --paper: #fffafc;
+      --plum: #2b1637;
+      --plum-2: #4d235b;
+      --lavender: #cba8da;
+      --rose: #ed9cb8;
+      --pink: #ffd4e2;
+      --gold: #e5c487;
+      --muted: #766b77;
+      --shadow: 0 24px 55px rgba(20, 8, 27, .25);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(237, 156, 184, .34), transparent 25rem),
+        radial-gradient(circle at 88% 82%, rgba(203, 168, 218, .34), transparent 26rem),
+        linear-gradient(145deg, #1e1028 0%, #3c1c4d 50%, #1d0d25 100%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .sparkles,
+    .sparkles::before,
+    .sparkles::after {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.82) 0 1px, transparent 1.8px),
+        radial-gradient(circle, rgba(255,211,232,.9) 0 1.2px, transparent 2px),
+        radial-gradient(circle, rgba(255,241,202,.78) 0 1px, transparent 1.8px);
+      background-size: 88px 88px, 135px 135px, 188px 188px;
+      background-position: 10px 16px, 50px 72px, 95px 20px;
+      opacity: .45;
+      animation: drift 15s linear infinite;
+    }
+    .sparkles::before { opacity: .38; transform: rotate(20deg) scale(1.18); animation-duration: 22s; }
+    .sparkles::after { opacity: .2; transform: rotate(-8deg) scale(.9); animation-duration: 29s; }
+    @keyframes drift { to { background-position: 110px 150px, 185px 250px, 285px 160px; } }
+
+    .page {
+      position: relative;
+      width: min(100%, 560px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 16px 50px;
+      display: grid;
+      align-content: center;
+      z-index: 1;
+    }
+
+    .intro {
+      text-align: center;
+      color: #fff7fc;
+      animation: fadeUp .8s ease both;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      font: 700 .72rem/1.2 Arial, sans-serif;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: #f8d8e6;
+    }
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 10vw, 4.1rem);
+      line-height: .95;
+      font-weight: 400;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+    .intro p {
+      max-width: 29rem;
+      margin: 18px auto 28px;
+      color: #f7e8f0;
+      font-size: 1.06rem;
+      line-height: 1.65;
+    }
+
+    .envelope-wrap {
+      margin: 0 auto;
+      width: min(100%, 420px);
+      aspect-ratio: 1.45 / 1;
+      position: relative;
+      cursor: pointer;
+      filter: drop-shadow(0 22px 26px rgba(9, 2, 12, .32));
+      transition: transform .25s ease;
+    }
+    .envelope-wrap:hover { transform: translateY(-4px) scale(1.01); }
+    .envelope {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffdce8, #f5b8cd);
+      box-shadow: inset 0 0 0 1px rgba(120, 35, 72, .15);
+    }
+    .envelope::before,
+    .envelope::after {
+      content: "";
+      position: absolute;
+      width: 78%;
+      height: 110%;
+      top: -42%;
+      background: linear-gradient(135deg, #ffe8f0, #f4b1c9);
+      transform-origin: bottom center;
+      z-index: 2;
+    }
+    .envelope::before { left: -20%; transform: rotate(38deg); }
+    .envelope::after { right: -20%; transform: rotate(-38deg); }
+    .flap {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 62%);
+      background: linear-gradient(135deg, #ffdfe9, #ec9dbb);
+      transform-origin: top center;
+      transition: transform .72s cubic-bezier(.22,.8,.22,1);
+      z-index: 4;
+      box-shadow: inset 0 -1px 0 rgba(116, 33, 72, .14);
+    }
+    .seal {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff4fa;
+      background: linear-gradient(135deg, #6a2d66, #3b164a);
+      border: 2px solid #f4d28f;
+      box-shadow: 0 5px 0 rgba(68, 12, 50, .24), inset 0 0 0 5px rgba(255,255,255,.08);
+      font-size: 1.75rem;
+      transition: opacity .3s ease .22s, transform .4s ease .2s;
+    }
+    .letter-preview {
+      position: absolute;
+      z-index: 1;
+      width: 78%;
+      height: 78%;
+      left: 11%;
+      top: 15%;
+      padding: 18px;
+      border-radius: 8px;
+      color: #442540;
+      background: #fffdfd;
+      box-shadow: 0 4px 12px rgba(83, 24, 52, .16);
+      transform: translateY(18px);
+      transition: transform .72s cubic-bezier(.22,.8,.22,1);
+    }
+    .letter-preview::before {
+      content: "Para ti";
+      display: block;
+      font-size: 1.55rem;
+      font-style: italic;
+    }
+    .letter-preview::after {
+      content: "Toca para abrir";
+      display: block;
+      margin-top: 11px;
+      font: 700 .64rem/1.2 Arial, sans-serif;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      color: #a85b79;
+    }
+    .envelope-wrap.open .flap { transform: rotateX(179deg); z-index: 0; }
+    .envelope-wrap.open .seal { opacity: 0; transform: translate(-50%, -58%) scale(.7); }
+    .envelope-wrap.open .letter-preview { transform: translateY(-48px); }
+
+    .hint {
+      margin: 22px 0 0;
+      font: 600 .76rem/1.35 Arial, sans-serif;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: #f2d7e5;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 50% { opacity: .5; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    .invite {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .invite.show { display: block; }
+    .invite.visible { opacity: 1; transform: none; }
+
+    .paper {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 26px 30px;
+      border-radius: 22px;
+      background:
+        linear-gradient(transparent 96%, rgba(208, 155, 180, .08) 96%),
+        var(--paper);
+      background-size: 100% 30px;
+      box-shadow: var(--shadow);
+    }
+    .paper::before,
+    .paper::after {
+      content: "✦";
+      position: absolute;
+      color: #deb56d;
+      font-size: 1.2rem;
+    }
+    .paper::before { top: 14px; left: 18px; }
+    .paper::after { right: 18px; bottom: 14px; transform: rotate(25deg); }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #87526f;
+      font: 700 .68rem/1.2 Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .topline::before, .topline::after {
+      content: "";
+      height: 1px;
+      width: 36px;
+      background: #dca0b8;
+    }
+
+    .paper h2 {
+      margin: 18px auto 12px;
+      max-width: 12ch;
+      color: var(--plum);
+      text-align: center;
+      font-size: clamp(2.1rem, 9vw, 3.2rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.04em;
+    }
+    .personal {
+      margin: 0 auto 24px;
+      max-width: 33ch;
+      color: #5f4d5a;
+      text-align: center;
+      font-size: 1.06rem;
+      line-height: 1.65;
+    }
+    .divider {
+      width: 76px;
+      height: 14px;
+      margin: 0 auto 22px;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: "♡";
+      position: absolute;
+      top: -9px;
+      color: #b75379;
+      font-size: 1.35rem;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .divider { border-top: 1px solid #e6bdcc; top: 7px; }
+
+    .details {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 24px;
+    }
+    .detail {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1px solid #eed7df;
+      border-radius: 14px;
+      background: rgba(255,255,255,.72);
+    }
+    .icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f8d5e2, #ead0f3);
+      font-size: 1.16rem;
+    }
+    .label {
+      display: block;
+      margin-bottom: 3px;
+      color: #a06e84;
+      font: 700 .62rem/1.2 Arial, sans-serif;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .value { color: #3d253d; font-size: 1.06rem; }
+
+    .note {
+      margin: 0;
+      padding: 17px 17px 16px;
+      border-left: 3px solid #ba6a8a;
+      border-radius: 0 12px 12px 0;
+      color: #5c4755;
+      background: #fff0f5;
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.6;
+    }
+    .signature {
+      margin: 26px 6px 0;
+      color: #5f3058;
+      text-align: right;
+      font-size: 1.35rem;
+      font-style: italic;
+    }
+    .small {
+      margin: 8px 0 0;
+      color: #97808e;
+      text-align: center;
+      font: .74rem/1.5 Arial, sans-serif;
+    }
+    .music {
+      position: fixed;
+      z-index: 10;
+      right: 16px;
+      bottom: 16px;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.42);
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      background: rgba(69,31,83,.82);
+      box-shadow: 0 10px 24px rgba(0,0,0,.22);
+      backdrop-filter: blur(7px);
+      font-size: 1.2rem;
+    }
+    .music[aria-pressed="true"] { background: rgba(186,83,121,.92); }
+
+    @media (max-width: 390px) {
+      .paper { padding: 30px 19px 27px; }
+      .detail { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles"></div>
+
+  <main class="page">
+    <section class="intro" id="intro">
+      <p class="eyebrow">Tengo una invitación para ti</p>
+      <h1>Hay una noche<br>que quiero compartir contigo</h1>
+      <p>He estado preparando algo bonito<br>porque quiero compartir una noche especial contigo.<br>No voy a decir mauu. Prefiero que lo descubras ese día.</p>
+
+      <div class="envelope-wrap" id="openInvite" role="button" tabindex="0" aria-label="Abrir invitación">
+        <div class="envelope">
+          <div class="letter-preview"></div>
+          <div class="flap"></div>
+          <div class="seal">🫶 </div>
+        </div>
+      </div>
+      <p class="hint">Toca el sobre para abrir</p>
+    </section>
+
+    <section class="invite" id="invite" aria-live="polite">
+      <article class="paper">
+        <div class="topline">Para ti</div>
+        <h2>Quiero invitarte a una noche especial</h2>
+
+        <p class="personal">
+          No te diré exactamente a dónde iremos ni todo lo que tengo preparado,
+          pero quiero que esa noche sea un recuerdo bonito para los dos.
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="details">
+          <div class="detail">
+            <div class="icon">✦</div>
+            <div>
+              <span class="label">Cuándo</span>
+              <span class="value" id="date">[FECHA]</span>
+            </div>
+          </div>
+          <div class="detail">
+            <div class="icon">◷</div>
+            <div>
+              <span class="label">Hora</span>
+              <span class="value" id="time">[HORA]</span>
+            </div>
+          </div>
+          <div class="detail">
+            <div class="icon">♡</div>
+            <div>
+              <span class="label">Plan</span>
+              <span class="value" id="plan">Yo pasaré por ti</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="note">
+          Ponte algo con lo que te sientas linda. No necesitas saber nada más por ahora… solo confía en mí.
+        </p>
+
+        <p class="signature"><span id="signature"></span></p>
+        <p class="small">Guarda esta noche para nosotros 🤍</p>
+      </article>
+    </section>
+  </main>
+
+  <button class="music" id="musicButton" type="button" aria-label="Activar sonido ambiental" aria-pressed="false">♪</button>
+
+  <script>
+    /*
+      PERSONALIZA SOLO ESTAS LÍNEAS:
+      Cambia el texto entre comillas. No borres comillas ni comas.
+    */
+    const INVITATION = {
+      date: "Miércoles 08 de Julio",
+  time: "6:30 p. m.",
+      plan: "Yo pasaré por ti",
+      signature: ""
+    };
+
+    document.getElementById("date").textContent = INVITATION.date;
+    document.getElementById("time").textContent = INVITATION.time;
+    document.getElementById("plan").textContent = INVITATION.plan;
+    document.getElementById("signature").textContent = INVITATION.signature;
+
+    const envelope = document.getElementById("openInvite");
+    const intro = document.getElementById("intro");
+    const invite = document.getElementById("invite");
+    let opened = false;
+
+    function openInvitation() {
+      if (opened) return;
+      opened = true;
+      envelope.classList.add("open");
+      setTimeout(() => {
+        intro.style.display = "none";
+        invite.classList.add("show");
+        requestAnimationFrame(() => invite.classList.add("visible"));
+      }, 780);
+    }
+
+    envelope.addEventListener("click", openInvitation);
+    envelope.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openInvitation();
+      }
+    });
+
+    // Sonido ambiental original y muy suave, activado solo al tocar el botón.
+    let audioCtx;
+    let ambienceTimer;
+    const button = document.getElementById("musicButton");
+
+    function playChime() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + index * .18);
+        gain.gain.setValueAtTime(0, now + index * .18);
+        gain.gain.exponentialRampToValueAtTime(.025, now + index * .18 + .03);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + index * .18 + 1.8);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + index * .18);
+        osc.stop(now + index * .18 + 1.9);
+      });
+    }
+
+    button.addEventListener("click", () => {
+      const isPlaying = button.getAttribute("aria-pressed") === "true";
+      if (isPlaying) {
+        clearInterval(ambienceTimer);
+        button.setAttribute("aria-pressed", "false");
+        button.textContent = "♪";
+      } else {
+        playChime();
+        ambienceTimer = setInterval(playChime, 5400);
+        button.setAttribute("aria-pressed", "true");
+        button.textContent = "♫";
+      }
+    });
+  </script>
+</body>
+</html>
